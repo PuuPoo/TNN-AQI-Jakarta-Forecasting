@@ -1,4 +1,5 @@
 import pandas as pd
+import numpy as np
 import requests
 
 
@@ -29,7 +30,7 @@ response = requests.get(trainingAQIUrl, params=training1JakartaParameters)
 dataAQI = response.json()
 
 df = pd.DataFrame(dataAQI["hourly"])
-df.to_csv("CSV Training Data Folders/jakarta_air_quality_index_features.csv", index=False)
+df.to_csv("CSV Training Data Folders/openMeteoRaw/jakarta_air_quality_index_features.csv", index=False)
 
 
 
@@ -59,7 +60,20 @@ response = requests.get(trainingOtherURL, params=training2JakartaParameters)
 dataOther = response.json()
 
 df = pd.DataFrame(dataOther["hourly"])
-df.to_csv("CSV Training Data Folders/jakarta_other_features.csv", index=False)
+
+#Converts the wind direction into radian
+wind_rad = np.radians(df["wind_direction_10m"])
+
+#Computes vectors directly and add it to the DataFrame (The formula in our proposal)
+df["wind_u"] = -df["wind_speed_10m"] * np.sin(wind_rad)
+df["wind_v"] = -df["wind_speed_10m"] * np.cos(wind_rad)
+
+#Drops the unneeded columns
+df = df.drop(columns=["wind_speed_10m", "wind_direction_10m"])
+
+print(df.head())
+
+df.to_csv("CSV Training Data Folders/openMeteoRaw/jakarta_other_features.csv", index=False)
 
 
 
@@ -94,7 +108,7 @@ response = requests.get(trainingAQIUrl, params=training1BogorParameters)
 dataAQI = response.json()
 
 df = pd.DataFrame(dataAQI["hourly"])
-df.to_csv("CSV Training Data Folders/bogor_air_quality_index_features.csv", index=False)
+df.to_csv("CSV Training Data Folders/openMeteoRaw/bogor_air_quality_index_features.csv", index=False)
 
 
 #Training Set Reltive Humidity and Wind Vectors
@@ -120,7 +134,18 @@ response = requests.get(trainingOtherURL, params=training2BogorParameters)
 dataOther = response.json()
 
 df = pd.DataFrame(dataOther["hourly"])
-df.to_csv("CSV Training Data Folders/bogor_other_features.csv", index=False)
+
+#Converts the wind direction into radian
+wind_rad = np.radians(df["wind_direction_10m"])
+
+#Computes vectors directly and add it to the DataFrame (The formula in our proposal)
+df["wind_u"] = -df["wind_speed_10m"] * np.sin(wind_rad)
+df["wind_v"] = -df["wind_speed_10m"] * np.cos(wind_rad)
+
+#Drops the unneeded columns
+df = df.drop(columns=["wind_speed_10m", "wind_direction_10m"])
+
+df.to_csv("CSV Training Data Folders/openMeteoRaw/bogor_other_features.csv", index=False)
 
 
 
@@ -155,7 +180,7 @@ response = requests.get(trainingAQIUrl, params=training1DepokParameters)
 dataAQI = response.json()
 
 df = pd.DataFrame(dataAQI["hourly"])
-df.to_csv("CSV Training Data Folders/depok_air_quality_index_features.csv", index=False)
+df.to_csv("CSV Training Data Folders/openMeteoRaw/depok_air_quality_index_features.csv", index=False)
 
 
 #Training Set Reltive Humidity and Wind Vectors
@@ -181,7 +206,18 @@ response = requests.get(trainingOtherURL, params=training2DepokParameters)
 dataOther = response.json()
 
 df = pd.DataFrame(dataOther["hourly"])
-df.to_csv("CSV Training Data Folders/depok_other_features.csv", index=False)
+
+#Converts the wind direction into radian
+wind_rad = np.radians(df["wind_direction_10m"])
+
+#Computes vectors directly and add it to the DataFrame (The formula in our proposal)
+df["wind_u"] = -df["wind_speed_10m"] * np.sin(wind_rad)
+df["wind_v"] = -df["wind_speed_10m"] * np.cos(wind_rad)
+
+#Drops the unneeded columns
+df = df.drop(columns=["wind_speed_10m", "wind_direction_10m"])
+
+df.to_csv("CSV Training Data Folders/openMeteoRaw/depok_other_features.csv", index=False)
 
 
 
@@ -216,7 +252,7 @@ response = requests.get(trainingAQIUrl, params=training1TangerangParameters)
 dataAQI = response.json()
 
 df = pd.DataFrame(dataAQI["hourly"])
-df.to_csv("CSV Training Data Folders/tangerang_air_quality_index_features.csv", index=False)
+df.to_csv("CSV Training Data Folders/openMeteoRaw/tangerang_air_quality_index_features.csv", index=False)
 
 
 #Training Set Reltive Humidity and Wind Vectors
@@ -242,7 +278,19 @@ response = requests.get(trainingOtherURL, params=training2TangerangParameters)
 dataOther = response.json()
 
 df = pd.DataFrame(dataOther["hourly"])
-df.to_csv("CSV Training Data Folders/tangerang_other_features.csv", index=False)
+
+
+#Converts the wind direction into radian
+wind_rad = np.radians(df["wind_direction_10m"])
+
+#Computes vectors directly and add it to the DataFrame (The formula in our proposal)
+df["wind_u"] = -df["wind_speed_10m"] * np.sin(wind_rad)
+df["wind_v"] = -df["wind_speed_10m"] * np.cos(wind_rad)
+
+#Drops the unneeded columns
+df = df.drop(columns=["wind_speed_10m", "wind_direction_10m"])
+
+df.to_csv("CSV Training Data Folders/openMeteoRaw/tangerang_other_features.csv", index=False)
 
 
 
@@ -279,7 +327,7 @@ response = requests.get(trainingAQIUrl, params=training1BekasiParameters)
 dataAQI = response.json()
 
 df = pd.DataFrame(dataAQI["hourly"])
-df.to_csv("CSV Training Data Folders/bekasi_air_quality_index_features.csv", index=False)
+df.to_csv("CSV Training Data Folders/openMeteoRaw/bekasi_air_quality_index_features.csv", index=False)
 
 
 #Training Set Reltive Humidity and Wind Vectors
@@ -305,6 +353,18 @@ response = requests.get(trainingOtherURL, params=training2BekasiParameters)
 dataOther = response.json()
 
 df = pd.DataFrame(dataOther["hourly"])
-df.to_csv("CSV Training Data Folders/bekasi_other_features.csv", index=False)
+
+
+#Converts the wind direction into radian
+wind_rad = np.radians(df["wind_direction_10m"])
+
+#Computes vectors directly and add it to the DataFrame (The formula in our proposal)
+df["wind_u"] = -df["wind_speed_10m"] * np.sin(wind_rad)
+df["wind_v"] = -df["wind_speed_10m"] * np.cos(wind_rad)
+
+#Drops the unneeded columns
+df = df.drop(columns=["wind_speed_10m", "wind_direction_10m"])
+
+df.to_csv("CSV Training Data Folders/openMeteoRaw/bekasi_other_features.csv", index=False)
 
 
