@@ -71,7 +71,7 @@ df["wind_v"] = -df["wind_speed_10m"] * np.cos(wind_rad)
 #Drops the unneeded columns
 df = df.drop(columns=["wind_speed_10m", "wind_direction_10m"])
 
-print(df.head())
+
 
 df.to_csv("CSV Training Data Folders/openMeteoRaw/jakarta_other_features.csv", index=False)
 

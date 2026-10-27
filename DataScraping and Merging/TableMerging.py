@@ -19,7 +19,7 @@ dfOther = pd.read_csv("CSV Training Data Folders/openMeteoRaw/bogor_air_quality_
 
 df = pd.merge(dfOther, dfAQI, on = "time", how = "inner")
 
-df.to_csv("CSV Training Data Folders/openMeteoMergedData/bogor_openMeteo.csv", index=False)
+df.to_csv("../CSV Training Data Folders/openMeteoMergedData/bogor_openMeteo.csv", index=False)
 
 
 
@@ -32,7 +32,7 @@ dfOther = pd.read_csv("CSV Training Data Folders/openMeteoRaw/depok_air_quality_
 
 df = pd.merge(dfOther, dfAQI, on = "time", how = "inner")
 
-df.to_csv("CSV Training Data Folders/openMeteoMergedData/depok_openMeteo.csv", index=False)
+df.to_csv("../CSV Training Data Folders/openMeteoMergedData/depok_openMeteo.csv", index=False)
 
 
 
@@ -46,7 +46,7 @@ dfOther = pd.read_csv("CSV Training Data Folders/openMeteoRaw/tangerang_air_qual
 
 df = pd.merge(dfOther, dfAQI, on = "time", how = "inner")
 
-df.to_csv("CSV Training Data Folders/openMeteoMergedData/tangerang_openMeteo.csv", index=False)
+df.to_csv("../CSV Training Data Folders/openMeteoMergedData/tangerang_openMeteo.csv", index=False)
 
 
 
@@ -60,7 +60,7 @@ dfOther = pd.read_csv("CSV Training Data Folders/openMeteoRaw/bekasi_air_quality
 
 df = pd.merge(dfOther, dfAQI, on = "time", how = "inner")
 
-df.to_csv("CSV Training Data Folders/openMeteoMergedData/bekasi_openMeteo.csv", index=False)
+df.to_csv("../CSV Training Data Folders/openMeteoMergedData/bekasi_openMeteo.csv", index=False)
 
 
 
