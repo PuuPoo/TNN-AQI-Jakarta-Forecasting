@@ -1,12 +1,68 @@
 import pandas as pd
 
-df = pd.read_csv("CSV Training Data Folders/openMeteoRaw/jakarta_other_features.csv")
 
-windSet = df[["wind_speed_10m", "wind_direction_10m"]]
+#Merge Jakarta Tables of AQI and Other Features from CSV
+dfAQI = pd.read_csv("CSV Training Data Folders/openMeteoRaw/jakarta_other_features.csv")
+dfOther = pd.read_csv("CSV Training Data Folders/openMeteoRaw/jakarta_air_quality_index_features.csv")
 
-windVectorData = {
-    "wind_u"    : "",
-    "wind_v"    : ""
-}
+df = pd.merge(dfOther, dfAQI, on = "time", how = "inner")
 
-print(windSet)
+df.to_csv("CSV Training Data Folders/openMeteoMergedData/jakarta_openMeteo.csv", index=False)
+
+
+
+#-----------------------------------------------------------------------------------------------
+
+#Merge Bogor Tables of AQI and Other Features from CSV
+dfAQI = pd.read_csv("CSV Training Data Folders/openMeteoRaw/bogor_other_features.csv")
+dfOther = pd.read_csv("CSV Training Data Folders/openMeteoRaw/bogor_air_quality_index_features.csv")
+
+df = pd.merge(dfOther, dfAQI, on = "time", how = "inner")
+
+df.to_csv("CSV Training Data Folders/openMeteoMergedData/bogor_openMeteo.csv", index=False)
+
+
+
+#-----------------------------------------------------------------------------------------------
+
+
+#Merge Bogor Tables of AQI and Other Features from CSV
+dfAQI = pd.read_csv("CSV Training Data Folders/openMeteoRaw/depok_other_features.csv")
+dfOther = pd.read_csv("CSV Training Data Folders/openMeteoRaw/depok_air_quality_index_features.csv")
+
+df = pd.merge(dfOther, dfAQI, on = "time", how = "inner")
+
+df.to_csv("CSV Training Data Folders/openMeteoMergedData/depok_openMeteo.csv", index=False)
+
+
+
+
+#-----------------------------------------------------------------------------------------------
+
+
+#Merge Bogor Tables of AQI and Other Features from CSV
+dfAQI = pd.read_csv("CSV Training Data Folders/openMeteoRaw/tangerang_other_features.csv")
+dfOther = pd.read_csv("CSV Training Data Folders/openMeteoRaw/tangerang_air_quality_index_features.csv")
+
+df = pd.merge(dfOther, dfAQI, on = "time", how = "inner")
+
+df.to_csv("CSV Training Data Folders/openMeteoMergedData/tangerang_openMeteo.csv", index=False)
+
+
+
+
+#-----------------------------------------------------------------------------------------------
+
+
+#Merge Bogor Tables of AQI and Other Features from CSV
+dfAQI = pd.read_csv("CSV Training Data Folders/openMeteoRaw/bekasi_other_features.csv")
+dfOther = pd.read_csv("CSV Training Data Folders/openMeteoRaw/bekasi_air_quality_index_features.csv")
+
+df = pd.merge(dfOther, dfAQI, on = "time", how = "inner")
+
+df.to_csv("CSV Training Data Folders/openMeteoMergedData/bekasi_openMeteo.csv", index=False)
+
+
+
+
+
