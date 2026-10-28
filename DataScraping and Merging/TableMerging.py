@@ -9,11 +9,12 @@ for region in regions:
     dfOther = pd.read_csv(f"CSV Training Data Folders/openMeteoRaw/{region}_air_quality_index_features.csv")
     df = pd.merge(dfOther, dfAQI, on = "time", how = "inner")
     df.to_csv(f"CSV Training Data Folders/openMeteoMergedData/{region}_openMeteo.csv", index=False)
+    print(df.head())
 
 
-#------------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------
 
-
+'''
 #Merges the NASA data with the raw data from openmeteo
 for region in regions:
     dfopenMeteoRaw = pd.read_csv(f"CSV Training Data Folders/openMeteoMergedData/{region}_openMeteo.csv")
@@ -21,10 +22,9 @@ for region in regions:
 
     df = pd.merge(dfopenMeteoRaw, dfNASAFIRMSRaw, on = "time", how = "inner")
 
-    print(df.head())
 
     df.to_csv(f"CSV Training Data Folders/masterDataRaw/{region}_master_table_data.csv", index=False)
-
+'''
     
 
 
