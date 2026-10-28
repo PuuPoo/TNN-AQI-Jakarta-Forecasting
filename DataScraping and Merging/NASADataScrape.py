@@ -71,7 +71,7 @@ if len(all_firms_dfs) > 0:
     #Changes the date time of the firms data into becoming the same with OpenMeteo's format
     df_firms_raw["datetime"] = pd.to_datetime(
         df_firms_raw["acq_date"] + " " + df_firms_raw["acq_time_str"],
-        format="%Y-%m-%d %H%M",
+        format="%Y-%m-%d%H%M",
         errors="coerce",
     )
 
@@ -88,13 +88,30 @@ if len(all_firms_dfs) > 0:
             fire_count=("latitude", "count"),
             total_frp=("frp", "sum"),
     )
+        .reset_index()  
+    )
+    full_hourly_range = pd.date_range(start="2022-08-04 00:00:00", end="2024-12-31 23:00:00", freq="h")
+    
+    df_firms_agg = (
+        df_firms_agg.set_index("time")
+        .reindex(full_hourly_range)
+        .fillna({"fire_count": 0, "total_frp": 0})
         .reset_index()
-)
+        .rename(columns={"index": "time"})
+    )
 
 
-#If no fires were found, create a dataframe with columns but no values
+# If no fires were found, create a dataframe with columns but no values
 else:
-  df_firms_agg = pd.DataFrame(columns=["time", "fire_count", "total_frp"])
+    full_hourly_range = pd.date_range(start="2022-08-04 00:00:00", end="2024-12-31 23:00:00", freq="h")
+    df_firms_agg = pd.DataFrame({
+        "time": full_hourly_range,
+        "fire_count": 0,
+        "total_frp": 0.0
+    })
+
+# --- CONVERT TIME TO MATCH OPEN-METEO STRING FORMAT ---
+df_firms_agg["time"] = pd.to_datetime(df_firms_agg["time"]).dt.strftime("%Y-%m-%dT%H:%M")
 
 print(df_firms_agg.head())
 
