@@ -14,7 +14,7 @@ for region in regions:
 
 #-----------------------------------------------------------------------------------------------
 
-'''
+
 #Merges the NASA data with the raw data from openmeteo
 for region in regions:
     dfopenMeteoRaw = pd.read_csv(f"CSV Training Data Folders/openMeteoMergedData/{region}_openMeteo.csv")
@@ -24,7 +24,7 @@ for region in regions:
 
 
     df.to_csv(f"CSV Training Data Folders/masterDataRaw/{region}_master_table_data.csv", index=False)
-'''
+
     
 
 
