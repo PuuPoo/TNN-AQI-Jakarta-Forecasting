@@ -5,7 +5,7 @@ import math
 #------------------------------------------------------------------------------------------------
 class InputEmbeddings(nn.Module):
 
-    #dModel = The hidden layer with the size of the transformer 
+    #dModel = The hidden layer with the size of the transformer (1 data input = dModel size rows)
     #(every token is represented by a vector of its length)
 
 
@@ -17,7 +17,7 @@ class InputEmbeddings(nn.Module):
 
         #Pytoch already has a method that will convert the input into the same vector everytime
         #A lookup table layer, where it takes an integer token ID and maps it into a learned continuos vector of length dModel
-        self.embedding = nn.Embedding(inputSize, dModel)
+        self.embedding = nn.Linear(inputSize, dModel)
 
 
     #Use the embedding layer from pytorch to the vector mapping
@@ -39,7 +39,7 @@ class InputEmbeddings(nn.Module):
 
 
 
-#-----------------------------------------------------------------------------------------------
+#-------------------------------------------------------------------------------------------------------------------------------------
 
 
 
@@ -66,7 +66,7 @@ class PositionalEncoding(nn.Module):
         self.seqLength = seqLength
         self.dropout = nn.Dropout(dropout)
 
-        #Build a matrix of shape seq length to dModel
+        #Build a matrix of shape seqLength to dModel
         #Because we need vectors of dModel size but seqLength number of them 
 
         #Create a matrix of shape (seqLength, dModel) filled with 0 temporarily
@@ -159,20 +159,20 @@ class layerNormalization(nn.Module):
 
 
 
-        #mean = mathematical average of the token's feature vector across the last dimension
-        #std = the standard deviation (variance) of the values across that same feature dimension
-        #dimension = corresponds to dModel 
-        #keepdim = True ensures the output shape matches the input shape for proper matrix 
-        def forward(self, x):
-            mean = x.mean(dim = -1, keepdim = True)
-            std = x.std(dim = -1, keepdim = True)
+    #mean = mathematical average of the token's feature vector across the last dimension
+    #std = the standard deviation (variance) of the values across that same feature dimension
+    #dimension = corresponds to dModel 
+    #keepdim = True ensures the output shape matches the input shape for proper matrix 
+    def forward(self, x):
+        mean = x.mean(dim = -1, keepdim = True)
+        std = x.std(dim = -1, keepdim = True)
 
-            return self.weight * (x - mean) / (std + self.epsilon) + self.bias
+        return self.weight * (x - mean) / (std + self.epsilon) + self.bias
 
-            #Centers the distribution around 0,
-            #Divided by (std + self.epsilon) scales the variance to 1 (while safely avoiding division by zero).
-            #Multiplying by self.weight and adding self.bias applies the final learned scaling and shifting transformation before outputting the result.
-            #Basically the formula 
+        #Centers the distribution around 0,
+        #Divided by (std + self.epsilon) scales the variance to 1 (while safely avoiding division by zero).
+        #Multiplying by self.weight and adding self.bias applies the final learned scaling and shifting transformation before outputting the result.
+        #Basically the formula 
 
             
 
@@ -203,7 +203,7 @@ class layerNormalization(nn.Module):
 
 
 #Feed forward layer
-class feedForwardBlock(nn.Module):
+class FeedForwardBlock(nn.Module):
 
     def __init__(self, dModel: int, d_ff: int, dropout: float):
         super().__init__()
@@ -376,5 +376,451 @@ class MultiHeadAttentionBlock(nn.Module):
 
         #multiply the head value with head weight for final output
         return self.wO(x)
+
+
+
+
+
+
+
+
+
+
+
+
+#-----------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+#Residual(Skip) Connection
+#The glue that keeps the model away from breaking
+class ResidualConnection(nn.Module):
+    def __init__(self, dropout: float):
+        super().__init__()
+        self.dropout = nn.Dropout(dropout)
+
+        #Initializes an instance of your layer normalization block to normalize the tensor values
+        #Forces the data to be in a stable range for the model
+        self.norm = layerNormalization()
+
+    #x = incoming tesor input
+    #sublayer = The actual function or neural network block you want to run (the Multi-head attention or feed-forward block)
+    def forward(self, x, sublayer):
+        return x + self.dropout(sublayer(self.norm(x)))
+
+    #self.norm(x) normalizes the input data first (Pre-Layer Normalization). (stablizes the training for deep transformers)
+    #sublayer(): Passes that normalized data through the heavy-lifting block
+    # x + = (The Skip Connection): takes the original, unmodified input x and adds it directly to the processed output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#-----------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+#Encoder block that will run N times (with 2 sub-layers inside)
+class EncoderBlock(nn.Module):
+    #One encoder block has 1 self attention block and a feed forward block (wrapped in a residual connection)
+    def __init__(self, selfAttentionBlock: MultiHeadAttentionBlock, FeedForwardBlock: FeedForwardBlock, dropout: float):
+        super().__init__()
+        self.selfAttentionBlock = selfAttentionBlock
+        self.FeedForwardBlock = FeedForwardBlock
+
+        #Creates a list of 2 residual connection modules (need 2 because each attention block and feed forward block needs 1 safety net)
+        self.residualConnections = nn.ModuleList([ResidualConnection(dropout) for _ in range(2)])
+
+
+
+    #srcMask = mask we want to put in the input of the encoder
+    def forward(self, x, srcMask):
+
+
+        #X enters the residual wrapper 
+        #Since the self attention block needs 3 inputs, the lambda function acts like a mini-adapter function
+        #meaning the words are looking at themselves and each other to find context.
+        x = self.residualConnections[0](x, lambda x: self.selfAttentionBlock(x, x, x, srcMask))
+
+
+
+        #This step lets each word independently process the context it just gathered from the attention step
+        x = self.residualConnections[1](x, self.FeedForwardBlock)
+
+
+        #Return a 3d tensor (batch, seqLength, dModel)
+        return x
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#-----------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+#Runs the encoder block N times (acts like a encoder stack)
+class Encoder(nn.Module):
+
+    #layers: nn.ModuleList: Receives a list of pre-built encoder blocks
+    def __init__(self, layers: nn.ModuleList):
+        super().__init__()
+        self.layers = layers
+        self.norm = layerNormalization()
+
+
+    #From the tensor x value keep it going through all the encoder blocks 
+    #Meaning the output of encoder block 1 becomes the input of encoder block 2
+    #Once done it will be normalized before going to the decoder
+    def forward(self, x, mask):
+        for layer in self.layers:
+            x = layer(x, mask)
+
+        return self.norm(x)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#-----------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+#Decoder Block (Made of 3 sub-layers)
+class DecoderBlock(nn.Module):
+
+    #crossAttentionBlock = basically the multiHeadAttentionBlock but with different parameters
+    #One decoder block has 1 self attention block, a cross-attention, and a feed forward block (wrapped in a residual connection)
+
+    def __init__(self, selfAttentionBlock: MultiHeadAttentionBlock, crossAttentionBlock: MultiHeadAttentionBlock, FeedForwardBlock: FeedForwardBlock, dropout: float):
+        super().__init__()
+        self.selfAttentionblock = selfAttentionBlock
+        self.crossAttentionBlock = crossAttentionBlock
+        self.FeedForwardBlock = FeedForwardBlock
+        self.residualConnections = nn.ModuleList([ResidualConnection(dropout) for _ in range(3)])
+
+    # X = input of the decoder
+    # encoderOutput = The final context-enriched 3D tensor coming straight out of the encoder stack
+    # srcMask = mask applied to the encoder
+    # tgtMask = mask applied to the decoder
+    def forward(self, x, encoderOutput, srcMask, tgtMask):
+
+        #the decoder looks only at itself (previous hours/tokens it has already generated) (tgtMask ensures it only looks at past steps)
+        x = self.residualConnections[0](x, lambda x: self.selfAttentionblock(x, x, x, tgtMask))
+
+        #Where the decoder connects to the encoder
+        #Where Query = x, Key and Value = encoder output
+        #Basically the where the decoder currently is, which data is attention worthy/relevant right now to do the prediction
+        x = self.residualConnections[1](x, lambda x: self.crossAttentionBlock(x, encoderOutput, encoderOutput, srcMask))
+        x = self.residualConnections[2](x, self.FeedForwardBlock)
+
+        return x
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#-----------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+#Runs the decoder block N times (acts like a decoder stack)
+class Decoder(nn.Module):
+
+    #layers: nn.ModuleList: Receives a list of pre-built decoder blocks
+    def __init__(self, layers: nn.ModuleList):
+        super().__init__()
+        self.layers = layers
+        self.norm = layerNormalization()
+
+
+    #From the tensor x value keep it going through all the decoder blocks 
+    #Meaning the output of decoder block 1 becomes the input of decoder block 2
+    #Once done it will be normalized before going to output
+    def forward(self, x, encoderOutput, srcMask, tgtMask):
+        for layer in self.layers:
+            x = layer(x, encoderOutput, srcMask, tgtMask)
+
+        return self.norm(x)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#-----------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+#Linear Layer (Convert the embedding to a position in the vocabulary)
+class ProjectionLayer(nn.Module):
+
+    def __init__(self, dModel: int, vocabSize: int = 1):
+        super().__init__()
+
+        #A standard linear neural network layer that takes dModel size vector coming out of the decoder and stretches it across the entire vocabSize
+        self.projectionLayer = nn.Linear(dModel, vocabSize)
+
+
+    def forward(self, x):
+        #(Batch, seqLength, dModel) --> (Batch, seqLength, vocabSize)
+        # Outputs direct continuous float values        
+        return self.projectionLayer(x)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#-----------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+#Making the transformer block 
+class Transformer (nn.Module):
+
+    #Instead of building everything inside the class, this takes pre-assembled pieces and links them up together.
+    def __init__(self, encoder: Encoder, decoder: Decoder, srcEmbedding: InputEmbeddings, tgtEmbedding: InputEmbeddings, srcPosition: PositionalEncoding, tgtPosition: PositionalEncoding, projectionLayer: ProjectionLayer):
+
+        super().__init__()
+        self.encoder = encoder
+        self.decoder = decoder
+        self.srcEmbedding = srcEmbedding
+        self.tgtEmbedding = tgtEmbedding
+        self.srcPosition = srcPosition
+        self.tgtPosition = tgtPosition
+        self.projectionLayer = projectionLayer
+
+
+    #Processes the input data in 3 sequential steps
+    #self.srcEmbedding(src): Takes raw inputs nd uses linear projection layers to expand them up to dModel size
+    #self.srcPosition(src): Adds positional encodings so the model knows the exact temporal order
+    #self.encoder(src, srcMask): Passes that enriched tensor through your N-layer encoder stack to build the context-riched tensor
+    def encode(self, src, srcMask):
+        src = self.srcEmbedding(src)
+        src = self.srcPosition(src)
+
+        return self.encoder(src, srcMask)
+
+
+
+    #Handles the generation or target side 
+    # self.tgtEmbedding(tgt) & self.tgtPosition(tgt): Embeds and adds positional awareness to the target sequence.
+    # self.decoder(...): Sends the target tensor through the decoder stack, where it performs masked self-attention and cross-attention bridges against the encoderOutput map.
+    def decode(self, encoderOutput, srcMask, tgt, tgtMask):
+        tgt = self.tgtEmbedding(tgt)
+        tgt = self.tgtPosition(tgt)
+
+        return self.decoder(tgt, encoderOutput, srcMask, tgtMask)
+
+
+
+    #Takes the final 3D tensor output coming out of the decoder and passes it through your projection layer to map it back to the vocabulary
+    def project(self, x):
+        return self.projectionLayer(x)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#-----------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+#Building the actual model with all the blocks above
+#n = number of decoder / encoder blocks in a stack
+#h = number of heads 
+#d_ff = expanding the model size for more computation size
+def buildTransformer(srcVocabSize: int, tgtVocabSize: int = 1, srcSeqLength: int = 24, tgtSeqLength: int = 24, dModel: int = 512, N: int = 6, h: int = 8, dropout: float = 0.1, d_ff: int = 2048):
+
+
+
+    #Create the embedding layers
+    srcEmbedding = InputEmbeddings(dModel, srcVocabSize)
+    tgtEmbedding = InputEmbeddings(dModel, tgtVocabSize)
+
+
+
+    #Create the positional Encoding layers
+    srcPosition = PositionalEncoding(dModel, srcSeqLength, dropout)
+    tgtPosition = PositionalEncoding(dModel, tgtSeqLength, dropout)
+
+
+
+
+    #Creating the encoder blocks
+    encoderBlocks = []
+    for _ in range(N):
+        encoderSelfAttentionBlock = MultiHeadAttentionBlock(dModel, h, dropout)
+        feedForwardBlock = FeedForwardBlock(dModel, d_ff, dropout)
+        encoderBlock = EncoderBlock(encoderSelfAttentionBlock, feedForwardBlock, dropout)
+        encoderBlocks.append(encoderBlock)
+
+
+    #creating the decoder blocks
+    decoderBlocks = []
+    for _ in range(N):
+        decoderSelfAttentionBlock = MultiHeadAttentionBlock(dModel, h, dropout)
+        decoderCrossAttentionBlock = MultiHeadAttentionBlock(dModel, h, dropout)
+        feedForwardBlock = FeedForwardBlock(dModel, d_ff, dropout)
+        decoderBlock = DecoderBlock(decoderSelfAttentionBlock, decoderCrossAttentionBlock, feedForwardBlock, dropout)
+        decoderBlocks.append(decoderBlock)
+
+
+    #Create the encoder and decoder
+    encoder = Encoder(nn.ModuleList(encoderBlocks))
+    decoder = Decoder(nn.ModuleList(decoderBlocks))
+
+
+    #Create the projection layer
+    projectionLayer = ProjectionLayer(dModel, tgtVocabSize)
+
+
+    #Create the transformer
+    transformer = Transformer(encoder, decoder, srcEmbedding, tgtEmbedding, srcPosition, tgtPosition, projectionLayer)
+
+
+
+
+    #Initialize the parameters
+    #Loops through every weight matrix in the entire model. If a parameter tensor has 2 or more dimensions (like weights in linear layers or attention matrices), it initializes them using Xavier Uniform distribution.
+    #This ensures that initial signals don't explode or vanish when training starts, giving the TNN a stable healthy baseline
+    for p in transformer.parameters():
+        if p.dim() > 1:
+            nn.init.xavier_uniform_(p)
+
+
+    return transformer
+
 
 
