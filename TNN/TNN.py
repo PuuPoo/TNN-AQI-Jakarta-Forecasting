@@ -694,12 +694,14 @@ class ProjectionLayer(nn.Module):
 class Transformer (nn.Module):
 
     #Instead of building everything inside the class, this takes pre-assembled pieces and links them up together.
-    def __init__(self, encoder: Encoder, decoder: Decoder, srcEmbedding: InputEmbeddings, tgtEmbedding: InputEmbeddings, srcPosition: PositionalEncoding, tgtPosition: PositionalEncoding, projectionLayer: ProjectionLayer):
+    def __init__(self, encoder: Encoder, decoder: Decoder, aqiEmbedding: InputEmbeddings, otherEmbedding: InputEmbeddings, fireEmbedding: InputEmbeddings, tgtEmbedding: InputEmbeddings, srcPosition: PositionalEncoding, tgtPosition: PositionalEncoding, projectionLayer: ProjectionLayer):
 
         super().__init__()
         self.encoder = encoder
         self.decoder = decoder
-        self.srcEmbedding = srcEmbedding
+        self.aqiEmbedding = aqiEmbedding
+        self.otherEmbedding = otherEmbedding
+        self.fireEmbedding = fireEmbedding
         self.tgtEmbedding = tgtEmbedding
         self.srcPosition = srcPosition
         self.tgtPosition = tgtPosition
@@ -707,14 +709,19 @@ class Transformer (nn.Module):
 
 
     #Processes the input data in 3 sequential steps
-    #self.srcEmbedding(src): Takes raw inputs nd uses linear projection layers to expand them up to dModel size
-    #self.srcPosition(src): Adds positional encodings so the model knows the exact temporal order
-    #self.encoder(src, srcMask): Passes that enriched tensor through your N-layer encoder stack to build the context-riched tensor
-    def encode(self, src, srcMask):
-        src = self.srcEmbedding(src)
-        src = self.srcPosition(src)
+    #self.(x)Embedding(src(x)): Takes raw inputs and uses linear projection layers to expand them up to dModel size
+    #self.srcPosition(x): Adds positional encodings so the model knows the exact temporal order
+    #self.encoder(x, srcMask): Passes that enriched tensor through your N-layer encoder stack to build the context-riched tensor
+    def encode(self, srcAQI, srcOther, srcFire, srcMask):
+        x_AQI = self.aqiEmbedding(srcAQI)
+        x_other = self.otherEmbedding(srcOther)
+        x_fire = self.fireEmbedding(srcFire)
 
-        return self.encoder(src, srcMask)
+        x = x_AQI + x_other + x_fire
+
+        x = self.srcPosition(x)
+
+        return self.encoder(x, srcMask)
 
 
 
@@ -761,12 +768,16 @@ class Transformer (nn.Module):
 #n = number of decoder / encoder blocks in a stack
 #h = number of heads 
 #d_ff = expanding the model size for more computation size
-def buildTransformer(srcVocabSize: int, tgtVocabSize: int = 1, srcSeqLength: int = 24, tgtSeqLength: int = 24, dModel: int = 512, N: int = 6, h: int = 8, dropout: float = 0.1, d_ff: int = 2048):
+def buildTransformer(srcVocabSize: int, tgtVocabSize: int = 6, srcSeqLength: int = 24, tgtSeqLength: int = 24, dModel: int = 512, N: int = 6, h: int = 8, dropout: float = 0.1, d_ff: int = 2048):
 
 
 
     #Create the embedding layers
-    srcEmbedding = InputEmbeddings(dModel, srcVocabSize)
+    aqiEmbedding = InputEmbeddings(dModel, srcVocabSize = 6) #The numbers are how much columns of data in each data input
+    otherEmbedding = InputEmbeddings(dModel, srcVocabSize = 6)
+    fireEmbedding = InputEmbeddings(dModel, srcVocabSize = 2)
+
+
     tgtEmbedding = InputEmbeddings(dModel, tgtVocabSize)
 
 
@@ -807,7 +818,7 @@ def buildTransformer(srcVocabSize: int, tgtVocabSize: int = 1, srcSeqLength: int
 
 
     #Create the transformer
-    transformer = Transformer(encoder, decoder, srcEmbedding, tgtEmbedding, srcPosition, tgtPosition, projectionLayer)
+    transformer = Transformer(encoder, decoder, aqiEmbedding, otherEmbedding, fireEmbedding, tgtEmbedding, srcPosition, tgtPosition, projectionLayer)
 
 
 
