@@ -110,7 +110,9 @@ else:
         "total_frp": 0.0
     })
 
-# --- CONVERT TIME TO MATCH OPEN-METEO STRING FORMAT ---
+
+
+#Convert it to match openMeteo string formatting
 df_firms_agg["time"] = pd.to_datetime(df_firms_agg["time"]).dt.strftime("%Y-%m-%dT%H:%M")
 
 print(df_firms_agg.head())
