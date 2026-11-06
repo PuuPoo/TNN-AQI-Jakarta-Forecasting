@@ -10,14 +10,14 @@ class InputEmbeddings(nn.Module):
 
 
     #inputSize = the vocabulary size (total number of unique tokens/words the model knows)
-    def __init__(self, dModel: int, inputSize: int):
+    def __init__(self, dModel: int, srcVocabSize: int):
         super().__init__()
         self.dModel = dModel
-        self.inputSize = inputSize
+        self.inputSize = srcVocabSize
 
         #Pytoch already has a method that will convert the input into the same vector everytime
         #A lookup table layer, where it takes an integer token ID and maps it into a learned continuos vector of length dModel
-        self.embedding = nn.Linear(inputSize, dModel)
+        self.embedding = nn.Linear(srcVocabSize, dModel)
 
 
     #Use the embedding layer from pytorch to the vector mapping

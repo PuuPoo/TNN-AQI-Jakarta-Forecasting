@@ -12,7 +12,7 @@ class MultiStreamAQIDataset:
         self.tgtSeqLength = tgtSeqLength
 
         #puts its attribute aqiData as a matrix of the things below and gets its values and sets the torch data type to floating point
-        self.aqiData = torch.tensor(df[["pm10", "pm2.5", "ozone", "nitrogen_dioxide", "carbon_monoxide", "sulphur_dioxide"]].values, dtype = torch.float32)
+        self.aqiData = torch.tensor(df[["pm10", "pm2_5", "ozone", "nitrogen_dioxide", "carbon_monoxide", "sulphur_dioxide"]].values, dtype = torch.float32)
 
 
         #puts its attribute otherData as a matrix of the things below and gets its values and sets the torch data type to floating point
