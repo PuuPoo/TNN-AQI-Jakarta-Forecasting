@@ -16,105 +16,111 @@ Area = "106.6,-6.6,107.2,-5.9"
 
 #Creates a sequence of individual days from start - end 
 #freq="D" means daily step (1 day at a time)
-date_range = pd.date_range(start="2022-08-04", end="2024-12-31", freq="D")
 
-#Temporarily hold each day's fire data returned by the API
-all_firms_dfs = []
+def getNasaData(startDate, endDate, path):
+    date_range = pd.date_range(start=startDate, end=endDate, freq="D")
 
-
-#Loops through all the days from the date range
-for single_date in date_range:
-    date_str = single_date.strftime("%Y-%m-%d")
-    print(date_str)
-    url = f"https://firms.modaps.eosdis.nasa.gov/api/area/csv/{MapKey}/{Source}/{Area}/1/{date_str}"
+    #Temporarily hold each day's fire data returned by the API
+    all_firms_dfs = []
 
 
-    #Catches any errors that happen mid-run
-    try:
-        #Gets the data reponse from the URL
-        response = requests.get(url)
-
-        #Checks if the server successfully accepts the requests and returns a response (not blank)
-        if response.status_code == 200 and len(response.text.strip()) > 0:
-
-            #Checks if the fetch data actually contains data and not blank
-            if "latitude" in response.text:
-
-                #Converts the raw CSV response into a temporary dataframe 
-                df_temp = pd.read_csv(StringIO(response.text))
+    #Loops through all the days from the date range
+    for single_date in date_range:
+        date_str = single_date.strftime("%Y-%m-%d")
+        print(date_str)
+        url = f"https://firms.modaps.eosdis.nasa.gov/api/area/csv/{MapKey}/{Source}/{Area}/1/{date_str}"
 
 
-                #If thermal anomalies were detected, add it into the temp array
-                if not df_temp.empty:
-                    all_firms_dfs.append(df_temp)
+        #Catches any errors that happen mid-run
+        try:
+            #Gets the data reponse from the URL
+            response = requests.get(url)
 
-            #Put the code to sleep so we spam and get banend ;-;        
-            time.sleep(0.05)
-    except Exception as e:
-        print(f"Skipped {date_str}: {e}")
+            #Checks if the server successfully accepts the requests and returns a response (not blank)
+            if response.status_code == 200 and len(response.text.strip()) > 0:
 
+                #Checks if the fetch data actually contains data and not blank
+                if "latitude" in response.text:
 
-
-#Checks if any thermal anomalies were found in any days
-if len(all_firms_dfs) > 0:
-
-    #Merges all the sub dataframe into one giant dataframe
-    df_firms_raw = pd.concat(all_firms_dfs, ignore_index=True)
+                    #Converts the raw CSV response into a temporary dataframe 
+                    df_temp = pd.read_csv(StringIO(response.text))
 
 
-    #Is to change the hour format into 4 digits (9:30 -> 09:00 instead of 900)
-    df_firms_raw["acq_time_str"] = (
-        df_firms_raw["acq_time"].astype(str).str.zfill(4)
-    )
+                    #If thermal anomalies were detected, add it into the temp array
+                    if not df_temp.empty:
+                        all_firms_dfs.append(df_temp)
 
-
-    #Changes the date time of the firms data into becoming the same with OpenMeteo's format
-    df_firms_raw["datetime"] = pd.to_datetime(
-        df_firms_raw["acq_date"] + " " + df_firms_raw["acq_time_str"],
-        format="%Y-%m-%d%H%M",
-        errors="coerce",
-    )
-
-    
-    # Floors the hourly frequency (14:32 = 14:00)
-    df_firms_raw["time"] = df_firms_raw["datetime"].dt.floor("h")
+                #Put the code to sleep so we spam and get banend ;-;        
+                time.sleep(0.05)
+        except Exception as e:
+            print(f"Skipped {date_str}: {e}")
 
 
 
-    #Groups the data by hour and calculates the firecount and total radiative power 
-    df_firms_agg = (
-        df_firms_raw.groupby("time")
-        .agg(
-            fire_count=("latitude", "count"),
-            total_frp=("frp", "sum"),
-    )
-        .reset_index()  
-    )
-    full_hourly_range = pd.date_range(start="2022-08-04 00:00:00", end="2024-12-31 23:00:00", freq="h")
-    
-    df_firms_agg = (
-        df_firms_agg.set_index("time")
-        .reindex(full_hourly_range)
-        .fillna({"fire_count": 0, "total_frp": 0})
-        .reset_index()
-        .rename(columns={"index": "time"})
-    )
+    #Checks if any thermal anomalies were found in any days
+    if len(all_firms_dfs) > 0:
+
+        #Merges all the sub dataframe into one giant dataframe
+        df_firms_raw = pd.concat(all_firms_dfs, ignore_index=True)
 
 
-# If no fires were found, create a dataframe with columns but no values
-else:
-    full_hourly_range = pd.date_range(start="2022-08-04 00:00:00", end="2024-12-31 23:00:00", freq="h")
-    df_firms_agg = pd.DataFrame({
-        "time": full_hourly_range,
-        "fire_count": 0,
-        "total_frp": 0.0
-    })
+        #Is to change the hour format into 4 digits (9:30 -> 09:00 instead of 900)
+        df_firms_raw["acq_time_str"] = (
+            df_firms_raw["acq_time"].astype(str).str.zfill(4)
+        )
+
+
+        #Changes the date time of the firms data into becoming the same with OpenMeteo's format
+        df_firms_raw["datetime"] = pd.to_datetime(
+            df_firms_raw["acq_date"] + " " + df_firms_raw["acq_time_str"],
+            format="%Y-%m-%d%H%M",
+            errors="coerce",
+        )
+
+        
+        # Floors the hourly frequency (14:32 = 14:00)
+        df_firms_raw["time"] = df_firms_raw["datetime"].dt.floor("h")
 
 
 
-#Convert it to match openMeteo string formatting
-df_firms_agg["time"] = pd.to_datetime(df_firms_agg["time"]).dt.strftime("%Y-%m-%dT%H:%M")
+        #Groups the data by hour and calculates the firecount and total radiative power 
+        df_firms_agg = (
+            df_firms_raw.groupby("time")
+            .agg(
+                fire_count=("latitude", "count"),
+                total_frp=("frp", "sum"),
+        )
+            .reset_index()  
+        )
+        full_hourly_range = pd.date_range(start=f"{startDate} 00:00:00", end=f"{endDate} 23:00:00", freq="h")
+        
+        df_firms_agg = (
+            df_firms_agg.set_index("time")
+            .reindex(full_hourly_range)
+            .fillna({"fire_count": 0, "total_frp": 0})
+            .reset_index()
+            .rename(columns={"index": "time"})
+        )
 
-print(df_firms_agg.head())
 
-df_firms_agg.to_csv("CSV Training Data Folders/NASAFirmsRaw/jabodetabek_anomalies.csv", index = False)
+    # If no fires were found, create a dataframe with columns but no values
+    else:
+        full_hourly_range = pd.date_range(start=f"{startDate} 00:00:00", end=f"{endDate} 23:00:00", freq="h")
+        df_firms_agg = pd.DataFrame({
+            "time": full_hourly_range,
+            "fire_count": 0,
+            "total_frp": 0.0
+        })
+
+
+
+    #Convert it to match openMeteo string formatting
+    df_firms_agg["time"] = pd.to_datetime(df_firms_agg["time"]).dt.strftime("%Y-%m-%dT%H:%M")
+
+    print(df_firms_agg.head())
+
+    df_firms_agg.to_csv(f"{path}jabodetabek_anomalies.csv", index = False)
+
+
+#Training data
+getNasaData("2022-08-04", "2024-12-31", "CSV Training Data Folders/NASAFirmsRaw/")

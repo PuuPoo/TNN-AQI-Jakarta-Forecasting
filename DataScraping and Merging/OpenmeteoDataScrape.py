@@ -19,74 +19,79 @@ trainingOtherURL = "https://archive-api.open-meteo.com/v1/archive"
 
 
 #Loops through all the region in the list and creates CSV tables with data collected
-for i in range(len(regions)):
-    trainingAQIParameters = {
-        "latitude"      : latitude[i],
-        "longitude"     : longitude[i],
+def getMeteoData(startTime, endTime, path):
+    for i in range(len(regions)):
+        trainingAQIParameters = {
+            "latitude"      : latitude[i],
+            "longitude"     : longitude[i],
 
-        "start_hour"    : "2022-08-04T00:00",
-        "end_hour"      : "2024-12-31T23:59",
+            "start_hour"    : startTime,
+            "end_hour"      : endTime,
 
-        "hourly": (
-            "pm10,"
-            "pm2_5,"
-            "ozone,"
-            "nitrogen_dioxide,"
-            "carbon_monoxide,"
-            "sulphur_dioxide",
-            "uv_index",
+            "hourly": (
+                "pm10,"
+                "pm2_5,"
+                "ozone,"
+                "nitrogen_dioxide,"
+                "carbon_monoxide,"
+                "sulphur_dioxide",
+                "uv_index",
 
-        ),
-    }
+            ),
+        }
 
-    response = requests.get(trainingAQIUrl, params=trainingAQIParameters)
-    dataAQI = response.json()
+        response = requests.get(trainingAQIUrl, params=trainingAQIParameters)
+        dataAQI = response.json()
 
-    df = pd.DataFrame(dataAQI["hourly"])
-    df.to_csv(f"CSV Training Data Folders/openMeteoRaw/{regions[i]}_air_quality_index_features.csv", index=False)
-
-
-
-
-
-    #Training Set other information/data needed (Wind, humidity, temp, etc)
-    trainingOtherParameters = {
-        "latitude"      : latitude[i],
-        "longitude"     : longitude[i],
-
-        "start_hour"    : "2022-08-04T00:00",
-        "end_hour"      : "2024-12-31T23:59",
-
-        "hourly": (
-            "relative_humidity_2m",
-            "wind_speed_10m",
-            "wind_direction_10m",
-            "boundary_layer_height",
-            "temperature_2m"
-
-
-        ),
-    }
-
-
-    response = requests.get(trainingOtherURL, params=trainingOtherParameters)
-    dataOther = response.json()
-
-    df = pd.DataFrame(dataOther["hourly"])
+        df = pd.DataFrame(dataAQI["hourly"])
+        df.to_csv(f"{path}{regions[i]}_air_quality_index_features.csv", index=False)
 
 
 
-    #Converts the wind direction into radian
-    wind_rad = np.radians(df["wind_direction_10m"])
-
-    #Computes vectors directly and add it to the DataFrame (The formula in our proposal)
-    df["wind_u"] = -df["wind_speed_10m"] * np.sin(wind_rad)
-    df["wind_v"] = -df["wind_speed_10m"] * np.cos(wind_rad)
-
-    #Drops the unneeded columns
-    df = df.drop(columns=["wind_speed_10m", "wind_direction_10m"])
 
 
-    df.to_csv(f"CSV Training Data Folders/openMeteoRaw/{regions[i]}_other_features.csv", index=False)
 
+        #Training Set other information/data needed (Wind, humidity, temp, etc)
+        trainingOtherParameters = {
+            "latitude"      : latitude[i],
+            "longitude"     : longitude[i],
+
+            "start_hour"    : startTime,
+            "end_hour"      : endTime,
+
+            "hourly": (
+                "relative_humidity_2m",
+                "wind_speed_10m",
+                "wind_direction_10m",
+                "boundary_layer_height",
+                "temperature_2m"
+
+
+            ),
+        }
+
+
+        response = requests.get(trainingOtherURL, params=trainingOtherParameters)
+        dataOther = response.json()
+
+        df = pd.DataFrame(dataOther["hourly"])
+
+
+
+        #Converts the wind direction into radian
+        wind_rad = np.radians(df["wind_direction_10m"])
+
+        #Computes vectors directly and add it to the DataFrame (The formula in our proposal)
+        df["wind_u"] = -df["wind_speed_10m"] * np.sin(wind_rad)
+        df["wind_v"] = -df["wind_speed_10m"] * np.cos(wind_rad)
+
+        #Drops the unneeded columns
+        df = df.drop(columns=["wind_speed_10m", "wind_direction_10m"])
+
+
+        df.to_csv(f"{path}{regions[i]}_other_features.csv", index=False)
+
+
+
+getMeteoData("2022-08-04T00:00", "2024-12-31T23:59", "CSV Training Data Folders/openMeteoRaw/")
 

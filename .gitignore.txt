@@ -1,4 +1,0 @@
-TNN Training Weights/
-*.pth
-__pycache__/
-.vscode/
