@@ -4,20 +4,22 @@ import time
 from io import StringIO
 
 
+
 #This is my own free map key to request data from the API (5000 req / 10 min)
 MapKey = "627ee3efa21c86ba0c3a0c64c54bb601" 
 
 #This is the sattelite source
-Source = "VIIRS_SNPP_SP"
+SourceTesting = "VIIRS_SNPP_SP"
+SourceValidating = "VIIRS_SNPP_NRT"
 
 #The box around JABODETABEK (meaning it will only fetch data from that box)
-Area = "106.6,-6.6,107.2,-5.9"
+Area = "106.5,-6.8,107.5,-5.8"
 
 
 #Creates a sequence of individual days from start - end 
 #freq="D" means daily step (1 day at a time)
 
-def getNasaData(startDate, endDate, path):
+def getNasaData(startDate, endDate, path, source):
     date_range = pd.date_range(start=startDate, end=endDate, freq="D")
 
     #Temporarily hold each day's fire data returned by the API
@@ -28,13 +30,16 @@ def getNasaData(startDate, endDate, path):
     for single_date in date_range:
         date_str = single_date.strftime("%Y-%m-%d")
         print(date_str)
-        url = f"https://firms.modaps.eosdis.nasa.gov/api/area/csv/{MapKey}/{Source}/{Area}/1/{date_str}"
+        url = f"https://firms.modaps.eosdis.nasa.gov/api/area/csv/{MapKey}/{source}/{Area}/1/{date_str}"
 
 
         #Catches any errors that happen mid-run
         try:
             #Gets the data reponse from the URL
             response = requests.get(url)
+
+            print(f"Status Code: {response.status_code}")
+
 
             #Checks if the server successfully accepts the requests and returns a response (not blank)
             if response.status_code == 200 and len(response.text.strip()) > 0:
@@ -103,6 +108,7 @@ def getNasaData(startDate, endDate, path):
         )
 
 
+
     # If no fires were found, create a dataframe with columns but no values
     else:
         full_hourly_range = pd.date_range(start=f"{startDate} 00:00:00", end=f"{endDate} 23:00:00", freq="h")
@@ -121,6 +127,13 @@ def getNasaData(startDate, endDate, path):
 
     df_firms_agg.to_csv(f"{path}jabodetabek_anomalies.csv", index = False)
 
+    
 
 #Training data
-getNasaData("2022-08-04", "2024-12-31", "CSV Training Data Folders/NASAFirmsRaw/")
+#getNasaData("2022-08-04", "2024-12-31", "CSV Training Data Folders/NASAFirmsRaw/", SourceTesting)
+
+#Validation data
+#getNasaData("2025-01-01", "2025-12-31", "CSV Validation Data Folders/NASAFirmsRaw/", SourceValidating)
+
+
+getNasaData("2023-09-01", "2023-09-30", "CSV Validation Data Folders/openMeteoRaw/", SourceTesting)
