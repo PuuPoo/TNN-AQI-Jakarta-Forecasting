@@ -93,7 +93,7 @@ def getMeteoData(startTime, endTime, path):
 
 
 #Training Data
-#getMeteoData("2022-08-04T00:00", "2024-12-31T23:59", "CSV Training Data Folders/openMeteoRaw/")
+getMeteoData("2022-08-04T00:00", "2024-12-31T23:59", "CSV Training Data Folders/openMeteoRaw/")
 
 #Validating Data
 getMeteoData("2025-01-01T00:00", "2025-12-31T23:59", "CSV Validation Data Folders/openMeteoRaw/")

@@ -82,10 +82,10 @@ def fillNullBLH(path, regions, pathFinal):
 
 
 #Checks if the master data table has null values in Training
-#containNull("CSV Training Data Folders/masterDataRaw/", regions)
+containNull("CSV Training Data Folders/masterDataRaw/", regions)
 
 #Fills the null values of BLH in Training
-#fillNullBLH("CSV Training Data Folders/masterDataRaw/", regions, "CSV Training Data Folders/masterDataCleaned/")
+fillNullBLH("CSV Training Data Folders/masterDataRaw/", regions, "CSV Training Data Folders/masterDataCleaned/")
 
 
 #Checks if the master data table has null values in Validation

@@ -4,9 +4,10 @@ import torch.optim as optim
 from torch.utils.data import DataLoader, ConcatDataset
 
 from DataSetLoader import MultiStreamAQIDataset
-from TNN import buildTransformer
+from TNN import buildTransformer, generateMask
 
 regions = ["jakarta", "bogor", "depok", "tangerang", "bekasi"]
+
 
 
 
@@ -23,7 +24,7 @@ def trainAQIModel():
         srcVocabSize=6,         
         tgtVocabSize=6,         # Predicting all 6 pollutant features
         srcSeqLength=24, 
-        tgtSeqLength=24,    
+        tgtSeqLength=168,    
         dModel=512,             #Hidden layer dimnension size
         N=6,                    #number of enoceer/decoder blocks per stack
         h=8                     #number of attention heads
@@ -56,7 +57,7 @@ def trainAQIModel():
     regionDatasets = []
     for region in regions:
         path = f"CSV Training Data Folders/masterDataCleanedAndProcessed/{region}_master_data_cleaned_processed.csv"
-        dataset = MultiStreamAQIDataset(CSV=path, srcSeqLength=24, tgtSeqLength=24)
+        dataset = MultiStreamAQIDataset(CSV=path, srcSeqLength=24, tgtSeqLength=168)
         regionDatasets.append(dataset)
 
 
@@ -96,7 +97,7 @@ def trainAQIModel():
 
             #Passes the data into their own respective linear embeddings (from the TNN class)
             encoderOutput = tnnModel.encode(srcAQI, srcOther, srcFire, srcMask = None)
-            decoderOutput = tnnModel.decode(encoderOutput, srcMask = None, tgt = tgt, tgtMask = None)
+            decoderOutput = tnnModel.decode(encoderOutput, srcMask = None, tgt = tgt, tgtMask = generateMask(168, device))
             predictions = tnnModel.project(decoderOutput)
 
 

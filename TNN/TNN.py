@@ -835,3 +835,35 @@ def buildTransformer(srcVocabSize: int, tgtVocabSize: int = 6, srcSeqLength: int
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#-----------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+#Making the mask function so the model doesn't look at future data
+#Device is the hardware device (GPU supported CUDA or default to CPU)
+def generateMask(tgtSeqLength: int, device: torch.device):
+
+    #Creates a square matrix of size tftSeqLength, where all elements are -inf which will turn to 0
+    mask = torch.triu(torch.full((tgtSeqLength, tgtSeqLength), float('-inf')), diagonal=1)
+    return mask.to(device)

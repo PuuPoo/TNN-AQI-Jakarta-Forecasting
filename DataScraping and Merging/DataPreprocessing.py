@@ -42,7 +42,7 @@ def dataProcess(path, regions, pathFinal):
 
 
 #Training data processing
-#dataProcess("CSV Training Data Folders/masterDataCleaned/", regions, "CSV Training Data Folders/masterDataCleanedAndProcessed/")
+dataProcess("CSV Training Data Folders/masterDataCleaned/", regions, "CSV Training Data Folders/masterDataCleanedAndProcessed/")
 
 
 #Validation data processing
