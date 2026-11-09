@@ -89,11 +89,7 @@ fillNullBLH("CSV Training Data Folders/masterDataRaw/", regions, "CSV Training D
 
 
 #Checks if the master data table has null values in Validation
-<<<<<<< HEAD
 containNull("CSV Validation Data Folders/masterDataRaw/", regions, "CSV Validation Data Folders/masterDataCleaned/")
 
 #Checks if the master data table has null values in Testing
 containNull("CSV Testing Data Folders/masterDataRaw/", regions, "CSV Testing Data Folders/masterDataCleaned/")
-=======
-containNull("CSV Validation Data Folders/masterDataRaw/", regions, "CSV Validation Data Folders/masterDataCleaned/")
->>>>>>> ae4cd671282a4185f96102a70759b0076d541b1d

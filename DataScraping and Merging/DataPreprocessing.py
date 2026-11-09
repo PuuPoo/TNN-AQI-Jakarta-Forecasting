@@ -42,20 +42,12 @@ def dataProcess(path, regions, pathFinal):
 
 
 #Training data processing
-<<<<<<< HEAD
-#dataProcess("CSV Training Data Folders/masterDataCleaned/", regions, "CSV Training Data Folders/masterDataCleanedAndProcessed/")
-
-
-#Validation data processing
-#dataProcess("CSV Validation Data Folders/masterDataCleaned/", regions, "CSV Validation Data Folders/masterDataCleanedAndProcessed/")
-
-
-#Testing data processing
-dataProcess("CSV Testing Data Folders/masterDataCleaned/", regions, "CSV Testing Data Folders/masterDataCleanedAndProcessed/")
-=======
 dataProcess("CSV Training Data Folders/masterDataCleaned/", regions, "CSV Training Data Folders/masterDataCleanedAndProcessed/")
 
 
 #Validation data processing
 dataProcess("CSV Validation Data Folders/masterDataCleaned/", regions, "CSV Validation Data Folders/masterDataCleanedAndProcessed/")
->>>>>>> ae4cd671282a4185f96102a70759b0076d541b1d
+
+
+#Testing data processing
+dataProcess("CSV Testing Data Folders/masterDataCleaned/", regions, "CSV Testing Data Folders/masterDataCleanedAndProcessed/")

@@ -43,7 +43,6 @@ mergeTableOpenMeteo("CSV Validation Data Folders/openMeteoRaw/", regions, "CSV V
 #Validation Merging master table (Nasa and openMeteo)
 mergeTableMaster("CSV Validation Data Folders/openMeteoMergedData/", "CSV Validation Data Folders/NASAFirmsRaw/jabodetabek_anomalies.csv", regions, "CSV Validation Data Folders/masterDataRaw/")
 
-<<<<<<< HEAD
 
 
 #Testing merging openMeteo
@@ -51,5 +50,3 @@ mergeTableOpenMeteo("CSV Testing Data Folders/openMeteoRaw/", regions, "CSV Test
 
 #Testing Merging master table (Nasa and openMeteo)
 mergeTableMaster("CSV Testing Data Folders/openMeteoMergedData/", "CSV Testing Data Folders/NASAFirmsRaw/jabodetabek_anomalies.csv", regions, "CSV Testing Data Folders/masterDataRaw/")
-=======
->>>>>>> ae4cd671282a4185f96102a70759b0076d541b1d

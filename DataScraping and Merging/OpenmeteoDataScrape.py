@@ -98,8 +98,5 @@ getMeteoData("2022-08-04T00:00", "2024-12-31T23:59", "CSV Training Data Folders/
 #Validating Data
 getMeteoData("2025-01-01T00:00", "2025-12-31T23:59", "CSV Validation Data Folders/openMeteoRaw/")
 
-<<<<<<< HEAD
 #Testing Data
 getMeteoData("2026-01-01T00:00", "2026-11-01T23:59", "CSV Testing Data Folders/openMeteoRaw/")
-=======
->>>>>>> ae4cd671282a4185f96102a70759b0076d541b1d
