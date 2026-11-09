@@ -135,5 +135,9 @@ getNasaData("2022-08-04", "2024-12-31", "CSV Training Data Folders/NASAFirmsRaw/
 #Validation data
 getNasaData("2025-01-01", "2025-12-31", "CSV Validation Data Folders/NASAFirmsRaw/", SourceValidating)
 
+<<<<<<< HEAD
 #Testing data
 getNasaData("2026-01-01", "2026-11-01", "CSV Testing Data Folders/NASAFirmsRaw/", SourceValidating)
+=======
+
+>>>>>>> ae4cd671282a4185f96102a70759b0076d541b1d
