@@ -1,0 +1,14 @@
+Dataset:
+
+1 January 00:00 2021 - 31 December 2024 -> Training set
+1 January 00:00 2025 - 31 December 2025 -> Valiation set
+1 January 00:00 2026 - Now and future -> Testing Set
+
+OpenMeteo: (Make one for each JaBoDeTaBek)
+AQI
+UV
+Wind Vectors -> wind speed and direction
+relative humidity
+Temperature inversion
+PBLH
+
