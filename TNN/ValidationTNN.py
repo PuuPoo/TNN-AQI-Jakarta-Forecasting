@@ -19,13 +19,13 @@ def validateAQIModel():
 
     #AQI TNN Model, calls the buildTransformer method from the TNN.py class
     tnnModel = buildTransformer(
-        srcVocabSize=6,         
-        tgtVocabSize=6,         # Predicting all 6 pollutant features
-        srcSeqLength=24, 
-        tgtSeqLength=168,    
-        dModel=512,             #Hidden layer dimnension size
-        N=6,                    #number of enoceer/decoder blocks per stack
-        h=8                     #number of attention heads
+        srcVocabSize = 6,         
+        tgtVocabSize = 6,         # Predicting all 6 pollutant features
+        srcSeqLength = 24, 
+        tgtSeqLength = 168,    
+        dModel = 512,             #Hidden layer dimnension size
+        N = 6,                    #number of enoceer/decoder blocks per stack
+        h = 8                     #number of attention heads
     ).to(device)                #Pushes all the parameters into the selected hardware device (GPU or CPU)
 
 
@@ -37,7 +37,7 @@ def validateAQIModel():
 
     #Loads the weights into the model, map_location = using GPU to map the data
     #load_state_dict is used to load learned dictonaries into the model
-    tnnModel.load_state_dict(torch.load(weights, map_location=device))
+    tnnModel.load_state_dict(torch.load(weights, map_location = device))
 
 
 
@@ -57,14 +57,14 @@ def validateAQIModel():
     regionDatasets = []
     for region in regions:
         path = f"CSV Validation Data Folders/masterDataCleanedAndProcessed/{region}_master_data_cleaned_processed.csv"
-        dataset = MultiStreamAQIDataset(CSV=path, srcSeqLength=24, tgtSeqLength=168)
+        dataset = MultiStreamAQIDataset(CSV = path, srcSeqLength = 24, tgtSeqLength = 168)
         regionDatasets.append(dataset)
 
 
 
     #Using concatDataset, each regions data will be added to the previous making it one long dataset
     combinedDataset = ConcatDataset(regionDatasets)
-    validLoader = DataLoader(combinedDataset, batch_size=32, shuffle=True)
+    validLoader = DataLoader(combinedDataset, batch_size = 32, shuffle = True)
 
 
     totalValLoss = 0.0
@@ -103,7 +103,10 @@ def validateAQIModel():
         rootMeanSqError = torch.sqrt(torch.tensor(avgValLoss))
 
 
-        print("The model error rate is: ", rootMeanSqError, " RMSE")
+        print("The model error rate is:", rootMeanSqError, "RMSE")
+
+
+
 
 #Makes sure to run only if called from the terminal or IDE
 if __name__ == "__main__":

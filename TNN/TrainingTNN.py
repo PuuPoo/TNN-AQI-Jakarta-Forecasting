@@ -21,13 +21,13 @@ def trainAQIModel():
 
     #AQI TNN Model, calls the buildTransformer method from the TNN.py class
     tnnModel = buildTransformer(
-        srcVocabSize=6,         
-        tgtVocabSize=6,         # Predicting all 6 pollutant features
-        srcSeqLength=24, 
-        tgtSeqLength=168,    
-        dModel=512,             #Hidden layer dimnension size
-        N=6,                    #number of enoceer/decoder blocks per stack
-        h=8                     #number of attention heads
+        srcVocabSize = 6,         
+        tgtVocabSize = 6,         # Predicting all 6 pollutant features
+        srcSeqLength = 24, 
+        tgtSeqLength = 168,    
+        dModel = 512,             #Hidden layer dimnension size
+        N = 6,                    #number of enoceer/decoder blocks per stack
+        h = 8                     #number of attention heads
     ).to(device)                #Pushes all the parameters into the selected hardware device (GPU or CPU)
 
 
@@ -39,7 +39,7 @@ def trainAQIModel():
 
 
     #Initializes a optimizer that takes in the parameters and learning rate alongside weight decay regularization to tune weights safely during backpropogation
-    optimizer = optim.AdamW(tnnModel.parameters(), lr=1e-4, weight_decay=1e-5)
+    optimizer = optim.AdamW(tnnModel.parameters(), lr = 1e-4, weight_decay = 1e-5)
 
 
     #Puts the model in training mode
@@ -57,14 +57,14 @@ def trainAQIModel():
     regionDatasets = []
     for region in regions:
         path = f"CSV Training Data Folders/masterDataCleanedAndProcessed/{region}_master_data_cleaned_processed.csv"
-        dataset = MultiStreamAQIDataset(CSV=path, srcSeqLength=24, tgtSeqLength=168)
+        dataset = MultiStreamAQIDataset(CSV = path, srcSeqLength = 24, tgtSeqLength = 168)
         regionDatasets.append(dataset)
 
 
     
     #Using concatDataset, each regions data will be added to the previous making it one long dataset
     combinedDataset = ConcatDataset(regionDatasets)
-    trainLoader = DataLoader(combinedDataset, batch_size=32, shuffle=True)
+    trainLoader = DataLoader(combinedDataset, batch_size = 32, shuffle = True)
 
 
 
