@@ -69,6 +69,8 @@ def validateAQIModel():
 
     totalValLoss = 0.0
 
+    mask = generateMask(168, device)
+
 
     #Disables gradient calculation for the validation (since we won't be doing backpropogation)
     with torch.no_grad():
@@ -90,7 +92,7 @@ def validateAQIModel():
 
             #Passes the data into their own respective linear embeddings (from the TNN class)
             encoderOutput = tnnModel.encode(srcAQI, srcOther, srcFire, srcMask = None)
-            decoderOutput = tnnModel.decode(encoderOutput, srcMask = None, tgt = tgt, tgtMask = generateMask(168, device))
+            decoderOutput = tnnModel.decode(encoderOutput, srcMask = None, tgt = tgt, tgtMask = mask)
             predictions = tnnModel.project(decoderOutput)
 
 

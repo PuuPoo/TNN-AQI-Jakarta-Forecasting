@@ -68,6 +68,7 @@ def trainAQIModel():
 
 
 
+    mask = generateMask(168, device)
 
 
     #Loops through 10 timesteps for each region
@@ -97,7 +98,7 @@ def trainAQIModel():
 
             #Passes the data into their own respective linear embeddings (from the TNN class)
             encoderOutput = tnnModel.encode(srcAQI, srcOther, srcFire, srcMask = None)
-            decoderOutput = tnnModel.decode(encoderOutput, srcMask = None, tgt = tgt, tgtMask = generateMask(168, device))
+            decoderOutput = tnnModel.decode(encoderOutput, srcMask = None, tgt = tgt, tgtMask = mask)
             predictions = tnnModel.project(decoderOutput)
 
 
