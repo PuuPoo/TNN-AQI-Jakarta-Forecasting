@@ -1,6 +1,7 @@
 import pandas as pd
 import numpy as np
 import requests
+from io import StringIO
 
 
 #Lists of all the coordinates of JABODETABEK in that order (longitude and latitude)
@@ -92,11 +93,16 @@ def getMeteoData(startTime, endTime, path):
         df.to_csv(f"{path}{regions[i]}_other_features.csv", index=False)
 
 
-#Training Data
-getMeteoData("2022-08-04T00:00", "2024-12-31T23:59", "CSV Training Data Folders/openMeteoRaw/")
 
-#Validating Data
-getMeteoData("2025-01-01T00:00", "2025-12-31T23:59", "CSV Validation Data Folders/openMeteoRaw/")
 
-#Testing Data
-getMeteoData("2026-01-01T00:00", "2026-11-01T23:59", "CSV Testing Data Folders/openMeteoRaw/")
+# Getting Data
+if __name__ == "__main__":
+
+    #Training
+    getMeteoData("2022-08-04T00:00", "2024-12-31T23:59", "CSV Training Data Folders/openMeteoRaw/")
+
+    # Validating Data
+    getMeteoData("2025-01-01T00:00", "2025-12-31T23:59", "CSV Validation Data Folders/openMeteoRaw/")
+
+    # Testing Data
+    getMeteoData("2026-01-01T00:00", "2026-11-01T23:59", "CSV Testing Data Folders/openMeteoRaw/")

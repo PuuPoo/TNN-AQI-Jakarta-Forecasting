@@ -127,10 +127,16 @@ def getNasaData(startDate, endDate, path, source):
 
     df_firms_agg.to_csv(f"{path}jabodetabek_anomalies.csv", index = False)
 
+
+# Getting Data
+if __name__ == "__main__":
+
     
+    #Training data
+    getNasaData("2022-08-04", "2024-12-31", "CSV Training Data Folders/NASAFirmsRaw/", SourceTesting)
 
-#Training data
-getNasaData("2022-08-04", "2024-12-31", "CSV Training Data Folders/NASAFirmsRaw/", SourceTesting)
+    #Validation data
+    getNasaData("2025-01-01", "2025-12-31", "CSV Validation Data Folders/NASAFirmsRaw/", SourceValidating)
 
-#Validation data
-getNasaData("2025-01-01", "2025-12-31", "CSV Validation Data Folders/NASAFirmsRaw/", SourceValidating)
+    #Testing data
+    getNasaData("2026-01-01", "2026-11-01", "CSV Testing Data Folders/NASAFirmsRaw/", SourceValidating)

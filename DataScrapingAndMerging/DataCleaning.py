@@ -80,16 +80,19 @@ def fillNullBLH(path, regions, pathFinal):
 
 
 
+# Getting Data
+if __name__ == "__main__":
 
-#Checks if the master data table has null values in Training
-containNull("CSV Training Data Folders/masterDataRaw/", regions)
+    
+    #Checks if the master data table has null values in Training
+    containNull("CSV Training Data Folders/masterDataRaw/", regions)
 
-#Fills the null values of BLH in Training
-fillNullBLH("CSV Training Data Folders/masterDataRaw/", regions, "CSV Training Data Folders/masterDataCleaned/")
+    #Fills the null values of BLH in Training
+    fillNullBLH("CSV Training Data Folders/masterDataRaw/", regions, "CSV Training Data Folders/masterDataCleaned/")
 
 
-#Checks if the master data table has null values in Validation
-containNull("CSV Validation Data Folders/masterDataRaw/", regions, "CSV Validation Data Folders/masterDataCleaned/")
+    #Checks if the master data table has null values in Validation
+    containNull("CSV Validation Data Folders/masterDataRaw/", regions, "CSV Validation Data Folders/masterDataCleaned/")
 
-#Checks if the master data table has null values in Testing
-containNull("CSV Testing Data Folders/masterDataRaw/", regions, "CSV Testing Data Folders/masterDataCleaned/")
+    #Checks if the master data table has null values in Testing
+    containNull("CSV Testing Data Folders/masterDataRaw/", regions, "CSV Testing Data Folders/masterDataCleaned/")

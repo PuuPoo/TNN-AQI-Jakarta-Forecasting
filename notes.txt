@@ -4,11 +4,28 @@ Dataset:
 1 January 00:00 2025 - 31 December 2025 -> Valiation set
 1 January 00:00 2026 - Now and future -> Testing Set
 
-OpenMeteo: (Make one for each JaBoDeTaBek)
-AQI
-UV
-Wind Vectors -> wind speed and direction
-relative humidity
-Temperature inversion
-PBLH
 
+Data gathered so far:
+pm2.5                   
+pm10                    
+ozone                   
+nitrogen_dioxide           
+carbon_monoxide,
+sulphur_dioxide
+ABOVE IS AQI
+
+uv_index
+relative_humidity_2m
+boundary_layer_height
+temperature_2m
+
+windvector u
+windvector v
+
+total fires
+total fire radiative power 
+
+
+TNN:
+Input embedding -> from input we make it into a vector size 512
+Positional Encoding -> Adding a vector with the same size that includes special values given by a formula, that tells the model that a paticular input occupies this position in the data

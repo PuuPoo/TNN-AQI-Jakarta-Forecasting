@@ -41,13 +41,20 @@ def dataProcess(path, regions, pathFinal):
         trainingScaledData.to_csv(f"{pathFinal}{regions[i]}_master_data_cleaned_processed.csv", index=False)
 
 
-#Training data processing
-dataProcess("CSV Training Data Folders/masterDataCleaned/", regions, "CSV Training Data Folders/masterDataCleanedAndProcessed/")
 
 
-#Validation data processing
-dataProcess("CSV Validation Data Folders/masterDataCleaned/", regions, "CSV Validation Data Folders/masterDataCleanedAndProcessed/")
+
+# Getting Data
+if __name__ == "__main__":
+
+    
+    #Training data processing
+    dataProcess("CSV Training Data Folders/masterDataCleaned/", regions, "CSV Training Data Folders/masterDataCleanedAndProcessed/")
 
 
-#Testing data processing
-dataProcess("CSV Testing Data Folders/masterDataCleaned/", regions, "CSV Testing Data Folders/masterDataCleanedAndProcessed/")
+    #Validation data processing
+    dataProcess("CSV Validation Data Folders/masterDataCleaned/", regions, "CSV Validation Data Folders/masterDataCleanedAndProcessed/")
+
+
+    #Testing data processing
+    dataProcess("CSV Testing Data Folders/masterDataCleaned/", regions, "CSV Testing Data Folders/masterDataCleanedAndProcessed/")
