@@ -7,6 +7,7 @@ from sklearn.preprocessing import RobustScaler
 
 from TNN.DataSetLoader import MultiStreamAQIDataset
 from TNN.TNN import buildTransformer, generateMask
+import TNN.AQIIndexFormula as indexFormula
 
 
 regions = ["jakarta", "bogor", "depok", "tangerang", "bekasi"]
@@ -144,7 +145,32 @@ def ForecastTNN():
     for hour in range(168):
 
         pm10, pm2_5, ozone, nitrogen_dioxide, carbon_monoxide, sulphur_dioxide = jakartaForecastUnscaled[hour]
-        print(f"Hour {hour + 1:3d} -> PM10: {pm10:6.3f} | PM2.5: {pm2_5:6.3f} | O3: {ozone:6.3f} | NO2: {nitrogen_dioxide:6.3f} | CO: {carbon_monoxide:6.3f} | SO2: {sulphur_dioxide:6.3f}")
+
+
+        # Convert gases from µg/m³ to US EPA units (ppm / ppb)
+        ozonePPM = ozone / 1960.0
+        no2PPB = nitrogen_dioxide / 1.88
+        coPPM = carbon_monoxide / 1145.0
+        so2PPB = sulphur_dioxide / 2.62
+
+
+
+
+        subIndexPM10 = indexFormula.subIndexValue(pm10, indexFormula.pm10Breakpoints)
+        subIndexPM2_5 = indexFormula.subIndexValue(pm2_5, indexFormula.pm2_5Breakpoints)
+        subIndexOzone = indexFormula.subIndexValue(ozonePPM, indexFormula.ozoneBreakpoints)
+        subIndexNitrogen_dioxide = indexFormula.subIndexValue(no2PPB, indexFormula.nitrogen_dioxideBreakpoints)
+        subIndexCarbon_monoxide = indexFormula.subIndexValue(coPPM, indexFormula.carbon_monoxideBreakpoints)
+        subIndexSulphur_dioxide = indexFormula.subIndexValue(so2PPB, indexFormula.sulphur_dioxideBreakpoints)
+
+
+        AQIValue = max(subIndexPM10, subIndexPM2_5, subIndexOzone, subIndexNitrogen_dioxide, subIndexCarbon_monoxide, subIndexSulphur_dioxide)
+
+
+
+
+        #String formatting of d -> decimal places, where 6 for example is max width
+        print(f"Hour {hour + 1:3d} -> AQI Prediction: {AQIValue:6.3f}")
     
 
 
