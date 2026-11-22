@@ -64,7 +64,7 @@ def validateAQIModel():
 
     #Using concatDataset, each regions data will be added to the previous making it one long dataset
     combinedDataset = ConcatDataset(regionDatasets)
-    validLoader = DataLoader(combinedDataset, batch_size = 32, shuffle = True)
+    validLoader = DataLoader(combinedDataset, batch_size = 32, shuffle = False)
 
 
     totalValLoss = 0.0

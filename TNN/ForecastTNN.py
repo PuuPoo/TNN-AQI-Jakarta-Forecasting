@@ -4,6 +4,7 @@ import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import DataLoader, ConcatDataset
 from sklearn.preprocessing import RobustScaler
+import joblib
 
 from TNN.DataSetLoader import MultiStreamAQIDataset
 from TNN.TNN import buildTransformer, generateMask
@@ -85,9 +86,12 @@ def ForecastTNN():
     srcOther = srcOther.to(device)
     srcFire = srcFire.to(device)
 
-    #Initialize the decoder target placeholder with zeros [Batch = 1, tgtSequence = 168 / a week, features = 6]
-    tgt = torch.zeros(1, 168, 6).to(device)
-    mask = generateMask(168, device)
+
+    #Takes the last hour of the 24-hour srcAQI input tensor while keeping all 3 dimensions as a clone
+    decoderInput = srcAQI[:, -1:, :].clone()
+
+    #The prdicted value array
+    predictedSteps = []
 
 
 
@@ -96,33 +100,53 @@ def ForecastTNN():
 
             #Passes the data into their own respective linear embeddings (from the TNN class)
             encoderOutput = tnnModel.encode(srcAQI, srcOther, srcFire, srcMask = None)
-            decoderOutput = tnnModel.decode(encoderOutput, srcMask = None, tgt = tgt, tgtMask = mask)
-            predictions = tnnModel.project(decoderOutput)
+
+
+            #Each time step in the hour
+            for step in range(168):
+                #Checks how many time steps are currently in decoderInput along dimension 1
+                currentLength = decoderInput.shape[1]
+
+
+                #Builds a causal upper-triangular mask of size so the decoder sequence can only attend to current or less positions 
+                stepMask = generateMask(currentLength, device)
+
+
+                #Runs the decoder using the encoder's context
+                decoderOutput = tnnModel.decode(
+                    encoderOutput,
+                    srcMask = None,
+                    tgt = decoderInput,
+                    tgtMask = stepMask
+                )
+
+
+                #Projects the decoder's hidden vectors back into the 6 pollutant features
+                stepPredictions = tnnModel.project(decoderOutput)
+
+
+
+
+                # Grab only the newest predicted hour -> shape [1, 1, 6]
+                nextHourPrediction = stepPredictions[:, -1:, :]
+                predictedSteps.append(nextHourPrediction)
+
+                if step < 167:
+                    decoderInput = torch.cat([decoderInput, nextHourPrediction], dim=1)
 
 
 
 
     #Array will all of the hourly values of AQI in scaled form
-    jakartaForecast = predictions[0].cpu().numpy()
+    jakartaForecast = torch.cat(predictedSteps, dim = 1)[0].cpu().numpy()
 
 
 
 
-
-
-
-    #Loads the dataframe where the scaler was used with
-    dfOriginal = pd.read_csv("CSV Training Data Folders/masterDataCleaned/jakarta_master_data_cleaned.csv")
-
-    #Specifies each datacolumns
-    dataColumns = [
-        'pm10', 'pm2_5', 'ozone', 'nitrogen_dioxide', 'carbon_monoxide', 'sulphur_dioxide'
-    ]
 
 
     #Making the scaler and fitting it with the data before in order to use it TO reverse it
-    scaler = RobustScaler()
-    scaler.fit(dfOriginal[dataColumns])
+    scaler = joblib.load("aqiScaler.joblib")
 
 
 
@@ -179,7 +203,7 @@ def ForecastTNN():
 
 
     
-    #Makes sure to run only if called from the terminal or IDE
-    if __name__ == "__main__":
-        ForecastTNN()
+#Makes sure to run only if called from the terminal or IDE
+if __name__ == "__main__":
+    ForecastTNN()
 

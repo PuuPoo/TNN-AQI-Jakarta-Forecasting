@@ -3,6 +3,7 @@ import numpy as np
 import requests
 import time
 from io import StringIO
+import joblib
 from sklearn.preprocessing import RobustScaler
 from datetime import date, timedelta
 
@@ -11,7 +12,7 @@ from DataScrapingAndMerging.OpenmeteoDataScrape import getMeteoData
 from DataScrapingAndMerging.NASADataScrape import getNasaData
 from DataScrapingAndMerging.TableMerging import mergeTableOpenMeteo, mergeTableMaster
 from DataScrapingAndMerging.DataCleaning import containNull
-from DataScrapingAndMerging.DataPreprocessing import dataProcess
+import DataScrapingAndMerging.DataPreprocessing as dataProcess
 
 regions = ["jakarta", "bogor", "depok", "tangerang", "bekasi"]
 
@@ -51,7 +52,11 @@ def getDataToday():
 
     containNull("CSV Today Data/", regions, "CSV Today Data/")
 
-    dataProcess("CSV Today Data/", regions, "CSV Today Data/")
+
+    scalerFile = "robustScaler.joblib"
+    dataProcess.robustScaler = joblib.load(scalerFile)
+
+    dataProcess.dataProcess("CSV Today Data/", regions, "CSV Today Data/")
 
     print("Data All Processed")
 

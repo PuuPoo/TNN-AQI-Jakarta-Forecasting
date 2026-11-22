@@ -61,7 +61,14 @@ sulphur_dioxideBreakpoints = [
 
 
 def subIndexValue(pollutant, breakpoints):
+
+    if pollutant < breakpoints[0]["bpLow"]:
+        pollutant = breakpoints[0]["bpLow"]
+
+
     for breakpoint in breakpoints:
+
+
         if breakpoint["bpLow"] <= pollutant <= breakpoint["bpHigh"]:
             bpLow = breakpoint["bpLow"]
             bpHigh = breakpoint["bpHigh"]
@@ -69,8 +76,12 @@ def subIndexValue(pollutant, breakpoints):
             indexHigh = breakpoint["indexHigh"]
 
 
+
             #The formula for AQI
             subIndexAQI = ((indexHigh - indexLow) / (bpHigh - bpLow)) * (pollutant - bpLow) + indexLow
 
             
             return subIndexAQI
+
+
+    return float(breakpoints[-1]["indexHigh"])

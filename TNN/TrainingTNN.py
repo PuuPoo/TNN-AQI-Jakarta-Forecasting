@@ -46,7 +46,7 @@ def trainAQIModel():
     tnnModel.train()
 
     #Sets the number of timeSteps
-    totalTimeStep = 10 
+    totalTimeStep = 30 
 
 
 

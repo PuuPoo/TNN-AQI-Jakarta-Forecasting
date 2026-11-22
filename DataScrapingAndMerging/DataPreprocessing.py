@@ -1,8 +1,10 @@
 import pandas as pd
 from sklearn.preprocessing import RobustScaler
+import joblib
 
 #Initialize the scaler
 robustScaler = RobustScaler()
+aqiScaler = RobustScaler()
 
 #All the data columns in our csv file
 dataColumns = [
@@ -11,34 +13,58 @@ dataColumns = [
     'fire_count', 'total_frp'
     ]
 
+aqiColumns = [
+    "pm10", "pm2_5", "ozone", "nitrogen_dioxide", "carbon_monoxide", "sulphur_dioxide",
+]
+
 
 
 
 regions = ["jakarta", "bogor", "depok", "tangerang", "bekasi"]
+
+
+
+
+# Fit scalers once on training data so validation/testing don't leak or overwrite
+def fitScalers(path, regions):
+    trainFrames = []
+    for i in range(len(regions)):
+        df = pd.read_csv(f"{path}{regions[i]}_master_data_cleaned.csv")
+        trainFrames.append(df)
+
+    combinedTrainDF = pd.concat(trainFrames, ignore_index=True)
+    robustScaler.fit(combinedTrainDF[dataColumns])
+    aqiScaler.fit(combinedTrainDF[aqiColumns])
+
+    joblib.dump(robustScaler, "robustScaler.joblib")
+    joblib.dump(aqiScaler, "aqiScaler.joblib")
+
+
+
 
 #loop through each one 
 def dataProcess(path, regions, pathFinal):
     for i in range (len(regions)):
         df = pd.read_csv(f"{path}{regions[i]}_master_data_cleaned.csv")
 
-        #Process the data with the scaler
-        trainingScaledFeatures = robustScaler.fit_transform(df[dataColumns])
+        #Process the data with the already-fitted scaler
+        ScaledFeatures = robustScaler.transform(df[dataColumns])
 
-        #save the data in a dataframe with the same columns as our CSV files
-        trainingScaledData = pd.DataFrame(trainingScaledFeatures, columns = dataColumns)
+        #Save the data in a dataframe with the same columns as our CSV files
+        ScaledData = pd.DataFrame(ScaledFeatures, columns=dataColumns)
 
 
-        #Gets the time value for each entry from the original data set
-        trainingScaledData['time'] = df['time'].values
+
+        # Gets the time value for each entry from the original data set
+        ScaledData['time'] = df['time'].values
+
 
 
         #Adds it together with time on the left and all the other data on the right
-        trainingScaledData = trainingScaledData[['time'] + dataColumns]
+        ScaledData = ScaledData[['time'] + dataColumns]
 
-
-
-        #Save it to a csv files
-        trainingScaledData.to_csv(f"{pathFinal}{regions[i]}_master_data_cleaned_processed.csv", index=False)
+        # Save it to a csv file
+        ScaledData.to_csv(f"{pathFinal}{regions[i]}_master_data_cleaned_processed.csv", index = False)
 
 
 
@@ -47,6 +73,8 @@ def dataProcess(path, regions, pathFinal):
 # Getting Data
 if __name__ == "__main__":
 
+    # Fit once on training data and save both scalers
+    fitScalers("CSV Training Data Folders/masterDataCleaned/", regions)
     
     #Training data processing
     dataProcess("CSV Training Data Folders/masterDataCleaned/", regions, "CSV Training Data Folders/masterDataCleanedAndProcessed/")
