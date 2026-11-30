@@ -41,7 +41,7 @@ def evaluateRNNModel():
     #Getting the input dataset
     regionDatasets = []
     for region in regions:
-        dataset = MultiStreamAQIDataset(CSV = f"CSV Validation Data Folders/masterDataCleanedAndProcessed/{region}_master_data_cleaned_processed.csv", srcSeqLength = 24, tgtSeqLength = 168)
+        dataset = MultiStreamAQIDataset(CSV = f"CSV Testing Data Folders/masterDataCleanedAndProcessed/{region}_master_data_cleaned_processed.csv", srcSeqLength = 24, tgtSeqLength = 168)
         regionDatasets.append(dataset)
 
     combinedDataset = ConcatDataset(regionDatasets)
